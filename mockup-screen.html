@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Canteen - Mockup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            orange: '#FF6200',
+                            navy: '#0A0F1E',
+                            black: '#000000'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #121212;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100-vh;
+            margin: 0;
+            padding: 40px 0;
+        }
+
+        .phone-frame {
+            width: 375px;
+            height: 812px;
+            background: #000000;
+            border-radius: 40px;
+            box-shadow: 0 0 50px rgba(255, 98, 0, 0.15), 0 0 100px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            border: 4px solid #1a1a1a;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .browser-tab {
+            background: rgba(255, 192, 203, 0.05);
+            /* Faint pink hue */
+            height: 44px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 12px;
+            color: #888;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .app-content {
+            flex: 1;
+            background: linear-gradient(135deg, #0A0F1E 0%, #000000 100%);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .title-container {
+            text-align: center;
+            margin-top: 20px;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .diamond-icon {
+            width: 14px;
+            height: 14px;
+            background-color: #FF6200;
+            transform: rotate(45deg);
+            box-shadow: 0 0 10px #FF6200;
+        }
+
+        .food-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .food-card {
+            position: relative;
+            background: #161B2E;
+            border-radius: 24px;
+            overflow: hidden;
+            aspect-ratio: 1/1.1;
+            box-shadow: 6px 6px 12px #05070f, -6px -6px 12px #0f172d;
+            /* Neumorphic effect */
+            border: 1px solid rgba(255, 98, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .food-card:hover {
+            transform: translateY(-5px);
+            border: 1px solid rgba(255, 98, 0, 0.3);
+            box-shadow: 0 0 20px rgba(255, 98, 0, 0.15);
+        }
+
+        .food-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.8);
+        }
+
+        .card-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 60%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 16px;
+        }
+
+        .food-name {
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 4px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .food-price {
+            color: #FF6200;
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .tab-bar {
+            height: 70px;
+            background: #000;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #666;
+        }
+
+        .tab-item.active {
+            color: #FF6200;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="phone-frame">
+        <div class="browser-tab">
+            <span>Digital Canteen - What are you craving?</span>
+        </div>
+
+        <div class="app-content">
+            <div class="title-container">
+                <h1 class="text-white text-2xl font-bold tracking-tight">What are you craving?</h1>
+                <div class="diamond-icon"></div>
+            </div>
+
+            <div class="food-grid">
+                <!-- Masala Dosa -->
+                <div class="food-card">
+                    <img src="mockup_assets/masala_dosa.png" alt="Masala Dosa" class="food-image">
+                    <div class="card-overlay">
+                        <span class="food-name">Masala Dosa</span>
+                        <span class="food-price">₹60</span>
+                    </div>
+                </div>
+
+                <!-- Chicken Biryani -->
+                <div class="food-card">
+                    <img src="mockup_assets/chicken_biryani.png" alt="Chicken Biryani" class="food-image">
+                    <div class="card-overlay">
+                        <span class="food-name">Chicken Biryani</span>
+                        <span class="food-price">₹80</span>
+                    </div>
+                </div>
+
+                <!-- Veg Sandwich -->
+                <div class="food-card">
+                    <img src="mockup_assets/veg_sandwich.png" alt="Veg Sandwich" class="food-image">
+                    <div class="card-overlay">
+                        <span class="food-name">Veg Sandwich</span>
+                        <span class="food-price">₹50</span>
+                    </div>
+                </div>
+
+                <!-- Cold Coffee -->
+                <div class="food-card">
+                    <img src="mockup_assets/cold_coffee.png" alt="Cold Coffee" class="food-image">
+                    <div class="card-overlay">
+                        <span class="food-name">Cold Coffee</span>
+                        <span class="food-price">₹45</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-bar">
+            <div class="tab-item active">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                    <polyline points="9 22 9 12 15 12 15 22" />
+                </svg>
+            </div>
+            <div class="tab-item">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                    <path d="M3 6h18" />
+                    <path d="M16 10a4 4 0 0 1-8 0" />
+                </svg>
+            </div>
+            <div class="tab-item">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                </svg>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

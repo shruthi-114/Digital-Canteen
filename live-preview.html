@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Canteen - Full MVP Preview</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 text-gray-900 min-h-screen">
+
+    <div id="app">
+        <!-- Dashboard Navigation -->
+        <nav class="bg-white border-b border-gray-100 sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto px-4 h-16 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center text-white font-black">
+                        D</div>
+                    <span class="text-xl font-bold tracking-tight text-green-600 hidden sm:block">Digital Canteen</span>
+                </div>
+
+                <!-- Role Switcher for Demo -->
+                <div class="flex items-center gap-2 bg-gray-50 border border-gray-100 p-1 rounded-xl">
+                    <button onclick="switchRole('student')" id="btn-student"
+                        class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all bg-white shadow-sm text-gray-900">Student</button>
+                    <button onclick="switchRole('admin')" id="btn-admin"
+                        class="px-4 py-1.5 rounded-lg text-xs font-bold transition-all text-gray-500 hover:text-gray-900">Admin</button>
+                </div>
+
+                <div class="flex items-center gap-4" id="nav-actions">
+                    <!-- Nav actions injected based on role -->
+                </div>
+            </div>
+        </nav>
+
+        <main class="max-w-7xl mx-auto px-4 py-8">
+            <div id="page-content" class="animate-fade-in">
+                <!-- Pages injected here -->
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // State
+        let role = 'student';
+        let cart = [];
+        let view = 'dashboard';
+
+        let menuItems = [
+            { id: 1, name: 'Masala Dosa', price: 60, category: 'Main Course', available: true, img: 'https://images.unsplash.com/photo-1589301760014-d929f39ce9de?w=400&h=300&fit=crop' },
+            { id: 2, name: 'Chicken Biryani', price: 120, category: 'Main Course', available: true, img: 'https://images.unsplash.com/photo-1563379091339-03b2184f4f0c?w=400&h=300&fit=crop' },
+            { id: 3, name: 'Veg Sandwich', price: 40, category: 'Snacks', available: true, img: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400&h=300&fit=crop' },
+            { id: 4, name: 'Cold Coffee', price: 50, category: 'Beverages', available: true, img: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&h=300&fit=crop' },
+            { id: 5, name: 'Samosa', price: 15, category: 'Snacks', available: false, img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&h=300&fit=crop' }
+        ];
+
+        let activeOrders = [
+            { id: 'ORD-A1B2C3', time: '10:45 AM', total: 180, status: 'Preparing', items: [{ name: 'Chicken Biryani', qty: 1 }, { name: 'Masala Dosa', qty: 1 }] }
+        ];
+
+        // Core Functions
+        function init() {
+            renderNav();
+            renderView();
+        }
+
+        function switchRole(newRole) {
+            role = newRole;
+            view = 'dashboard';
+            document.getElementById('btn-student').className = `px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${role === 'student' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500 hover:text-gray-900'}`;
+            document.getElementById('btn-admin').className = `px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${role === 'admin' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500 hover:text-gray-900'}`;
+            init();
+        }
+
+        function changeView(newView) {
+            view = newView;
+            document.getElementById('page-content').classList.remove('animate-fade-in');
+            void document.getElementById('page-content').offsetWidth; // trigger reflow
+            document.getElementById('page-content').classList.add('animate-fade-in');
+            init();
+        }
+
+        function renderNav() {
+            const nav = document.getElementById('nav-actions');
+            if (role === 'student') {
+                nav.innerHTML = `
+                    <button onclick="changeView('dashboard')" class="text-sm font-bold text-gray-500 hover:text-green-600 transition-colors">Menu</button>
+                    <button onclick="changeView('status')" class="text-sm font-bold text-gray-500 hover:text-green-600 transition-colors hidden sm:block">Track Order</button>
+                    <button onclick="changeView('cart')" class="relative p-2 text-gray-400 hover:text-green-600 bg-gray-50 rounded-xl transition-colors">
+                        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                        ${cart.length > 0 ? `<span class="absolute -top-1 -right-1 bg-green-600 text-white text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full ring-2 ring-white">${cart.reduce((a, b) => a + b.qty, 0)}</span>` : ''}
+                    </button>
+                `;
+            } else {
+                nav.innerHTML = `
+                    <button onclick="changeView('dashboard')" class="text-sm font-bold text-gray-500 hover:text-green-600 transition-colors">Edit Menu</button>
+                    <button onclick="changeView('admin-orders')" class="text-sm font-bold text-white bg-gray-900 px-4 py-2 rounded-xl transition-colors">Kitchen Queue</button>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        function renderView() {
+            const content = document.getElementById('page-content');
+
+            if (role === 'student') {
+                if (view === 'dashboard') content.innerHTML = getStudentDashboard();
+                if (view === 'cart') content.innerHTML = getCartView();
+                if (view === 'status') content.innerHTML = getOrderStatusView();
+            } else {
+                if (view === 'dashboard') content.innerHTML = getAdminMenu();
+                if (view === 'admin-orders') content.innerHTML = getAdminOrders();
+            }
+            lucide.createIcons();
+        }
+
+        // --- VIEWS ---
+
+        function getStudentDashboard() {
+            let html = `
+                <div class="mb-10">
+                    <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Today's Menu</h1>
+                    <p class="text-gray-500">Add delicious items to your order.</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            `;
+
+            menuItems.forEach(item => {
+                const inCart = cart.find(c => c.id === item.id);
+                html += `
+                    <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:shadow-xl hover:shadow-gray-200/50 transition-all flex flex-col group overflow-hidden">
+                        <div class="w-full h-40 bg-gray-100 rounded-xl mb-4 overflow-hidden relative">
+                            <img src="${item.img}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                            <div class="absolute top-2 right-2 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-lg">
+                                <span class="text-[10px] font-black uppercase text-gray-900">${item.category}</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-gray-900 text-lg">${item.name}</h3>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${item.available ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${item.available ? 'Available' : 'Sold Out'}</span>
+                        </div>
+                        <div class="flex items-center justify-between mt-auto pt-4 border-t border-gray-50">
+                            <span class="text-xl font-black text-gray-900">₹${item.price}</span>
+                            ${inCart ? `
+                                <div class="flex items-center gap-2 bg-gray-50 px-2 py-1 rounded-xl border border-gray-100">
+                                    <button onclick="updateCart(${item.id}, -1)" class="p-1 hover:bg-white rounded-full text-gray-500"><i data-lucide="minus" class="w-4 h-4"></i></button>
+                                    <span class="w-4 text-center font-bold">${inCart.qty}</span>
+                                    <button onclick="updateCart(${item.id}, 1)" class="p-1 hover:bg-white rounded-full text-green-600"><i data-lucide="plus" class="w-4 h-4"></i></button>
+                                </div>
+                            ` : `
+                                <button onclick="updateCart(${item.id}, 1)" ${!item.available ? 'disabled' : ''} class="bg-gray-900 hover:bg-green-600 text-white p-2.5 rounded-xl transition-colors disabled:bg-gray-200 disabled:cursor-not-allowed">
+                                    <i data-lucide="plus" class="w-5 h-5"></i>
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            return html;
+        }
+
+        function getCartView() {
+            if (cart.length === 0) {
+                return `
+                <div class="text-center py-20">
+                    <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-6 text-gray-300">
+                        <i data-lucide="shopping-bag" class="w-10 h-10"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900">Your cart is empty</h2>
+                    <button onclick="changeView('dashboard')" class="mt-8 bg-green-600 text-white px-8 py-3 rounded-xl font-bold">Browse Menu</button>
+                </div>`;
+            }
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            return `
+                <div class="max-w-4xl mx-auto">
+                    <h1 class="text-3xl font-extrabold text-gray-900 mb-10 border-b pb-4">Checkout</h1>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                        <div class="lg:col-span-2 space-y-4">
+                            ${cart.map(item => `
+                                <div class="bg-white border border-gray-100 p-4 rounded-2xl flex items-center gap-4 shadow-sm">
+                                    <img src="${item.img}" class="w-16 h-16 rounded-xl object-cover" />
+                                    <div class="flex-1">
+                                        <p class="font-bold text-gray-900">${item.name}</p>
+                                        <p class="text-sm font-bold text-gray-400">₹${item.price}</p>
+                                    </div>
+                                    <div class="flex items-center gap-3 bg-gray-50 px-2 py-1.5 rounded-xl font-bold">
+                                        <button onclick="updateCart(${item.id}, -1)" class="text-gray-400"><i data-lucide="minus" class="w-4 h-4"></i></button>
+                                        ${item.qty}
+                                        <button onclick="updateCart(${item.id}, 1)" class="text-green-600"><i data-lucide="plus" class="w-4 h-4"></i></button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="lg:col-span-1">
+                            <div class="bg-gray-50 p-6 rounded-3xl sticky top-24">
+                                <h2 class="text-xl font-bold mb-6">Summary</h2>
+                                <div class="flex justify-between text-2xl font-black mb-8 border-b border-gray-200 pb-4">
+                                    <span>Total</span>
+                                    <span>₹${total}</span>
+                                </div>
+                                <button onclick="placeOrder()" class="w-full bg-green-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-green-100 flex justify-center gap-2 items-center">
+                                    <i data-lucide="credit-card"></i> Place Order
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getOrderStatusView() {
+            return `
+                <div class="max-w-md mx-auto mt-10 text-center animate-fade-in">
+                    <div class="w-24 h-24 bg-green-50 text-green-600 rounded-full flex items-center justify-center mx-auto mb-8 relative">
+                        <div class="absolute inset-0 border-4 border-green-200 rounded-full animate-ping opacity-20"></div>
+                        <i data-lucide="check-circle-2" class="w-12 h-12"></i>
+                    </div>
+                    <h2 class="text-3xl font-black text-gray-900 mb-2">Order Preparing!</h2>
+                    <p class="text-gray-500 font-medium mb-10">Your food is being cooked in the kitchen right now.</p>
+                    
+                    <div class="bg-white border border-gray-100 p-6 rounded-3xl shadow-sm space-y-6 text-left relative overflow-hidden">
+                        <div class="absolute left-9 top-8 bottom-8 w-1 bg-gray-100 -z-10 rounded-full"></div>
+                        
+                        <div class="flex items-center gap-6">
+                            <div class="w-6 h-6 rounded-full bg-green-600 text-white flex items-center justify-center"><i data-lucide="check" class="w-3 h-3"></i></div>
+                            <p class="font-bold text-gray-900">Order Received</p>
+                        </div>
+                        <div class="flex items-center gap-6">
+                            <div class="w-6 h-6 rounded-full bg-white border-4 border-green-600 animate-pulse"></div>
+                            <p class="font-bold text-gray-900">Preparing Food...</p>
+                        </div>
+                        <div class="flex items-center gap-6 opacity-30">
+                            <div class="w-6 h-6 rounded-full bg-gray-200"></div>
+                            <p class="font-bold text-gray-500">Ready for Pickup</p>
+                        </div>
+                    </div>
+                    
+                    <button onclick="changeView('dashboard')" class="mt-8 text-green-600 font-bold hover:underline">← Order More Food</button>
+                </div>
+            `;
+        }
+
+        function getAdminMenu() {
+            let html = `
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h1 class="text-3xl font-extrabold text-gray-900">Edit Menu Data</h1>
+                        <p class="text-gray-500">Admin access. Add custom categories and toggle availability.</p>
+                    </div>
+                    <button class="bg-gray-900 text-white px-6 py-3 rounded-2xl font-bold flex gap-2"><i data-lucide="plus"></i> Add Item</button>
+                </div>
+                <div class="bg-white border border-gray-100 rounded-3xl overflow-hidden shadow-sm">
+                    <table class="w-full text-left bg-white">
+                        <thead class="bg-gray-50 uppercase text-[10px] font-black tracking-widest text-gray-400">
+                            <tr>
+                                <th class="px-6 py-4">Dish</th>
+                                <th class="px-6 py-4">Custom Category</th>
+                                <th class="px-6 py-4">Price</th>
+                                <th class="px-6 py-4">Availability</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50">
+            `;
+            menuItems.forEach(item => {
+                html += `
+                    <tr class="hover:bg-gray-50/50">
+                        <td class="px-6 py-4 font-bold text-gray-900 flex items-center gap-3">
+                            <img src="${item.img}" class="w-10 h-10 rounded-lg object-cover" />
+                            ${item.name}
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="bg-blue-50 text-blue-700 px-3 py-1 rounded-lg text-xs font-bold uppercase">${item.category}</span>
+                        </td>
+                        <td class="px-6 py-4 font-black">₹${item.price}</td>
+                        <td class="px-6 py-4">
+                            <button onclick="toggleAvail(${item.id})" class="px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider border ${item.available ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}">
+                                ${item.available ? 'Available' : 'Sold Out'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            html += `</tbody></table></div>`;
+            return html;
+        }
+
+        function getAdminOrders() {
+            let html = `
+                <h1 class="text-3xl font-extrabold text-gray-900 mb-8">Kitchen Queue</h1>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            `;
+            activeOrders.forEach(o => {
+                html += `
+                    <div class="bg-white border border-gray-200 rounded-3xl overflow-hidden shadow-lg shadow-gray-200/50 border-t-8 border-t-yellow-400">
+                        <div class="p-5 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
+                            <div>
+                                <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest">${o.id}</p>
+                                <p class="font-bold text-gray-900">${o.time}</p>
+                            </div>
+                            <select class="bg-yellow-100 text-yellow-800 font-bold text-xs px-3 py-1.5 rounded-full outline-none uppercase tracking-wider border border-yellow-200 cursor-pointer">
+                                <option>Preparing</option>
+                                <option>Ready</option>
+                                <option>Completed</option>
+                            </select>
+                        </div>
+                        <div class="p-5 space-y-3">
+                            ${o.items.map(i => `<div class="flex justify-between font-medium text-gray-700"><span class="font-black text-green-600">${i.qty}x</span> <span>${i.name}</span></div>`).join('')}
+                        </div>
+                        <div class="p-5 bg-gray-900 text-white font-black text-xl flex justify-between items-center">
+                            <span>Total</span>
+                            <span>₹${o.total}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            return html;
+        }
+
+        // Logic Helpers
+        function updateCart(id, delta) {
+            const item = menuItems.find(i => i.id === id);
+            if (!item) return;
+            const existing = cart.find(i => i.id === id);
+
+            if (existing) {
+                existing.qty += delta;
+                if (existing.qty <= 0) cart = cart.filter(i => i.id !== id);
+            } else if (delta > 0) {
+                cart.push({ ...item, qty: 1 });
+            }
+            init();
+        }
+
+        function placeOrder() {
+            cart = [];
+            changeView('status');
+        }
+
+        function toggleAvail(id) {
+            const item = menuItems.find(i => i.id === id);
+            if (item) item.available = !item.available;
+            init();
+        }
+
+        // Boot
+        init();
+
+    </script>
+</body>
+
+</html>
